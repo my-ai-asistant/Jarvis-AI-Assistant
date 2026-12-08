@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+<style>
+body {
+  margin: 0;
+  background: #050b18;
+  color: #00eaff;
+  font-family: Arial;
+  text-align: center;
+  padding: 30px 15px;
+}
+h1 {
+  margin-top: 60px;
+  font-size: 42px;
+  text-shadow: 0 0 15px #00eaff;
+}
+.circle {
+  width: 170px;
+  height: 170px;
+  border: 3px solid #00eaff;
+  border-radius: 50%;
+  margin: 40px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 65px;
+  box-shadow: 0 0 30px #00eaff;
+}
+button {
+  background: #00cfff;
+  color: #00101b;
+  border: none;
+  border-radius: 30px;
+  padding: 16px 30px;
+  font-size: 18px;
+  margin: 10px;
+}
+#status, #answer {
+  color: white;
+  margin: 25px auto;
+  max-width: 500px;
+}
+</style>
+</head>
+<body>
+
+<h1>J.A.R.V.I.S</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+
+<div class="circle">🤖</div>
+
+<button onclick="startListening()">🎙️ TALK TO JARVIS</button>
+
+<p id="status">System Ready</p>
+<p id="answer">Hello! I am JARVIS.</p>
+
+<script>
+const statusText = document.getElementById("status");
+const answerText = document.getElementById("answer");
+
+function speak(text) {
+  speechSynthesis.cancel();
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "en-IN";
+  msg.rate = 0.9;
+
+  const voices = speechSynthesis.getVoices();
+  const femaleVoice = voices.find(v =>
+    /female|zira|samantha|google.*english/i.test(v.name)
+  );
+
+  if (femaleVoice) msg.voice = femaleVoice;
+
+  speechSynthesis.speak(msg);
+  answerText.innerText = text;
+}
+
+function startListening() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    speak("Sorry, speech recognition is not supported.");
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "en-IN";
+  recognition.start();
+
+  statusText.innerText = "Listening...";
+
+  recognition.onresult = function(event) {
+    const command =
+      event.results[0][0].transcript.toLowerCase();
+
+    statusText.innerText = "You said: " + command;
+
+    if (command.includes("hello")) {
+      speak("Hello! How can I help you?");
+    }
+    else if (command.includes("your name")) {
+      speak("My name is Jarvis.");
+    }
+    else if (command.includes("time")) {
+      speak("The time is " +
+        new Date().toLocaleTimeString());
+    }
+    else if (command.includes("date")) {
+      speak("Today is " +
+        new Date().toDateString());
+    }
+    else if (command.includes("how are you")) {
+      speak("I am doing great. Thank you!");
+    }
+    else if (command.includes("bye")) {
+      speak("Goodbye! Have a nice day.");
+    }
+    else {
+      speak("I am still learning. Please try another command.");
+    }
+  };
+
+  recognition.onerror = function() {
+    statusText.innerText = "Microphone error. Try again.";
+  };
+
+  recognition.onend = function() {
+    if (statusText.innerText === "Listening...") {
+      statusText.innerText = "System Ready";
+    }
+  };
+}
+</script>
+
+</body>
+  </html>
+  
