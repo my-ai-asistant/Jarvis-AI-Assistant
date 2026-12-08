@@ -1,144 +1,140 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JARVIS AI</title>
 <style>
 body {
-  margin: 0;
-  background: #050b18;
-  color: #00eaff;
-  font-family: Arial;
-  text-align: center;
-  padding: 30px 15px;
+  margin:0; background:#050b16; color:white;
+  font-family:Arial; text-align:center;
 }
-h1 {
-  margin-top: 60px;
-  font-size: 42px;
-  text-shadow: 0 0 15px #00eaff;
-}
-.circle {
-  width: 170px;
-  height: 170px;
-  border: 3px solid #00eaff;
-  border-radius: 50%;
-  margin: 40px auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 65px;
-  box-shadow: 0 0 30px #00eaff;
+h1 { color:#55baff; letter-spacing:5px; margin-top:35px; }
+.orb {
+  width:190px; height:190px; border-radius:50%;
+  border:3px solid #38aaff;
+  box-shadow:0 0 35px #087cff;
+  margin:55px auto 25px;
+  display:grid; place-items:center;
+  font-size:65px; color:#64caff;
 }
 button {
-  background: #00cfff;
-  color: #00101b;
-  border: none;
-  border-radius: 30px;
-  padding: 16px 30px;
-  font-size: 18px;
-  margin: 10px;
+  background:#087cff; color:white; border:0;
+  border-radius:30px; padding:16px 25px;
+  margin:8px; font-size:16px;
 }
-#status, #answer {
-  color: white;
-  margin: 25px auto;
-  max-width: 500px;
+#status { color:#73caff; margin:20px; }
+#chat {
+  margin:20px; padding:15px; min-height:80px;
+  background:#101d30; border-radius:15px;
 }
 </style>
 </head>
 <body>
-
 <h1>J.A.R.V.I.S</h1>
-<p>YOUR PERSONAL AI ASSISTANT</p>
-
-<div class="circle">🤖</div>
-
-<button onclick="startListening()">🎙️ TALK TO JARVIS</button>
-
-<p id="status">System Ready</p>
-<p id="answer">Hello! I am JARVIS.</p>
+<p>PERSONAL AI ASSISTANT</p>
+<div class="orb">◉</div>
+<div id="status">SYSTEM READY</div>
+<div id="chat">Namaste! Main JARVIS hoon.</div>
+<button onclick="startListening()">🎙️ TALK</button>
+<button onclick="startWake()">HEY JARVIS MODE</button>
+<button onclick="stopListening()">STOP</button>
 
 <script>
-const statusText = document.getElementById("status");
-const answerText = document.getElementById("answer");
+let recognition;
+let active = false;
 
 function speak(text) {
   speechSynthesis.cancel();
-  const msg = new SpeechSynthesisUtterance(text);
-  msg.lang = "en-IN";
-  msg.rate = 0.9;
-
-  const voices = speechSynthesis.getVoices();
-  const femaleVoice = voices.find(v =>
-    /female|zira|samantha|google.*english/i.test(v.name)
-  );
-
-  if (femaleVoice) msg.voice = femaleVoice;
-
+  let msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "hi-IN";
+  msg.rate = 0.95;
+  let voices = speechSynthesis.getVoices();
+  let hindi = voices.find(v => v.lang === "hi-IN");
+  if (hindi) msg.voice = hindi;
   speechSynthesis.speak(msg);
-  answerText.innerText = text;
+  document.getElementById("chat").innerText = text;
 }
 
 function startListening() {
-  const Recognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!Recognition) {
-    speak("Sorry, speech recognition is not supported.");
+  if (!("webkitSpeechRecognition" in window ||
+        "SpeechRecognition" in window)) {
+    document.getElementById("status").innerText =
+      "Speech recognition not supported. Try Chrome.";
     return;
   }
 
-  const recognition = new Recognition();
-  recognition.lang = "en-IN";
-  recognition.start();
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = "hi-IN";
+  recognition.continuous = true;
+  recognition.interimResults = false;
 
-  statusText.innerText = "Listening...";
+  recognition.onstart = () => {
+    document.getElementById("status").innerText =
+      "LISTENING...";
+  };
 
-  recognition.onresult = function(event) {
-    const command =
-      event.results[0][0].transcript.toLowerCase();
+  recognition.onresult = (event) => {
+    let words = event.results[event.results.length-1][0]
+                    .transcript.toLowerCase();
+    document.getElementById("chat").innerText = "You: " + words;
 
-    statusText.innerText = "You said: " + command;
-
-    if (command.includes("hello")) {
-      speak("Hello! How can I help you?");
-    }
-    else if (command.includes("your name")) {
-      speak("My name is Jarvis.");
-    }
-    else if (command.includes("time")) {
-      speak("The time is " +
-        new Date().toLocaleTimeString());
-    }
-    else if (command.includes("date")) {
-      speak("Today is " +
-        new Date().toDateString());
-    }
-    else if (command.includes("how are you")) {
-      speak("I am doing great. Thank you!");
-    }
-    else if (command.includes("bye")) {
-      speak("Goodbye! Have a nice day.");
-    }
-    else {
-      speak("I am still learning. Please try another command.");
+    if (words.includes("hey jarvis") ||
+        words.includes("हे जार्विस")) {
+      speak("Ji, main sun rahi hoon. Bataiye.");
+    } else if (words.includes("namaste") ||
+               words.includes("hello")) {
+      speak("Namaste! Aap kaise hain?");
+    } else if (words.includes("naam") ||
+               words.includes("name")) {
+      speak("Mera naam JARVIS hai.");
+    } else if (words.includes("time") ||
+               words.includes("samay")) {
+      speak("Abhi ka time " +
+        new Date().toLocaleTimeString("en-IN",
+        {timeZone:"Asia/Kolkata"}));
+    } else {
+      speak("Maine aapki baat sun li. Main abhi seekh rahi hoon.");
     }
   };
 
-  recognition.onerror = function() {
-    statusText.innerText = "Microphone error. Try again.";
+  recognition.onerror = (e) => {
+    document.getElementById("status").innerText =
+      "MIC: " + e.error;
   };
 
-  recognition.onend = function() {
-    if (statusText.innerText === "Listening...") {
-      statusText.innerText = "System Ready";
+  recognition.onend = () => {
+    if (active) {
+      setTimeout(() => {
+        if (active) {
+          try { recognition.start(); } catch(e) {}
+        }
+      }, 700);
+    } else {
+      document.getElementById("status").innerText =
+        "SYSTEM READY";
     }
   };
+
+  active = true;
+  try { recognition.start(); } catch(e) {}
 }
-</script>
 
+function startWake() {
+  speak("Hey JARVIS mode activated. Main sun rahi hoon.");
+  setTimeout(startListening, 1500);
+}
+
+function stopListening() {
+  active = false;
+  if (recognition) recognition.stop();
+  speechSynthesis.cancel();
+  document.getElementById("status").innerText = "STOPPED";
+}
+
+speechSynthesis.onvoiceschanged = () =>
+  speechSynthesis.getVoices();
+</script>
 </body>
-  </html>
-  
+</html>
